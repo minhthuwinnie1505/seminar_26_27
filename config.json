@@ -1,0 +1,26 @@
+{
+  "provider": "anthropic",
+  "models": {
+    "small": "claude-haiku-5-5",
+    "large": "claude-opus-5-5",
+    "router": "claude-haiku-5-5",
+    "judge": "claude-sonnet-5-5"
+  },
+  "prices_usd_per_mtok": {
+    "claude-haiku-5-5":  { "in": 0.10, "out": 0.50 },
+    "claude-sonnet-5-5": { "in": 2.00, "out": 10.00 },
+    "claude-opus-5-5":   { "in": 4.00, "out": 20.00 }
+  },
+  "prices_source": {
+    "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+    "read_on": "2026-11-14",
+    "note": "Standard (non-batch, no caching) rates. Haiku 5.5 rate applies to prompts up to 100,000 tokens; all prompts here are far below that."
+  },
+  "runs": 5,
+  "max_tokens_generation": 2500,
+  "max_tokens_router": 50,
+  "max_tokens_judge": 200,
+  "temperature": null,
+  "budget_usd_cap": 8,
+  "policy": { "simple": "small", "medium": "small", "complex": "large" }
+}
