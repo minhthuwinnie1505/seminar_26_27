@@ -1,7 +1,7 @@
 {
   "name": "seminar-b5-model-routing",
   "version": "1.0.0",
-  "description": "Does routing travel-planning requests between a small and a large model cut cost per request without lowering quality? (CSC13114 seminar, topic B5)",
+  "description": "Does model routing reduce the average API cost per travel-planning request (USD) while maintaining response quality? (CSC13114 seminar, topic B5)",
   "private": true,
   "engines": { "node": ">=18" },
   "scripts": {

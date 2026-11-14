@@ -1,6 +1,8 @@
 # Model routing for travel planning: cost per request vs quality (CSC13114 seminar, topic B5)
 
-**Question.** Does routing travel-planning requests between a small and a large model cut the cost per request (USD) without lowering the quality score (/10), compared with always using the large model?
+**Question.** Does model routing reduce the average API cost per travel-planning request (USD) while maintaining response quality, compared with using a single high-performance model?
+
+**Metrics.** Average API cost per request (USD); evaluation score (% of responses that pass the quality threshold); average latency (ms). "Maintaining quality" is defined in advance as: the evaluation score is no more than 5 percentage points below the single-model baseline (`config.json`).
 
 Everything here is in English as the brief requires. Read `REPORT.md` for the study; this file only gets you from a fresh clone to the numbers.
 

@@ -4,7 +4,7 @@ Rubric criterion 4: open with the question, show the measurement running or its 
 
 | Min | Slide | Who | Content |
 |---|---|---|---|
-| 0:00–0:40 | 1. Question | A | "Does routing between a small and a large model cut cost per request (USD) without lowering quality (/10)?" One example prompt per level. |
+| 0:00–0:40 | 1. Question | A | "Does model routing reduce the average API cost per travel-planning request (USD) while maintaining response quality, compared with using a single high-performance model?" One example prompt per level. |
 | 0:40–1:30 | 2. Setup and what was held fixed | A | Models and prices with the date read, 30 prompts, A vs B, same recorded answers, N runs. |
 | 1:30–2:30 | 3. How quality is scored | B | 4 machine-checked points + 6 judge points, normalised to 10. One scored example. |
 | 2:30–3:30 | 4. Live demo of the measurement | B | Terminal: `npm run measure` printing the tables from `results/` (replay, no key). Show one raw line of `raw.jsonl`. |

@@ -5,7 +5,12 @@ Repository: TODO https://github.com/<user>/<repo>
 *Team: TODO student IDs. Maximum three pages: delete this line and keep to the limit when you fill in the TODOs.*
 
 ## 1. Question
-Compared with sending every request to one large model, does routing each request to a small or a large model (decided by a small router model) change the **cost per request (USD)** and the **quality score (points out of 10)**, and by how much? Secondary: p50 and p95 latency (ms), router accuracy, run-to-run consistency.
+Does model routing reduce the average API cost per travel-planning request (USD) while maintaining response quality, compared with using a single high-performance model?
+
+- **Change:** model routing (a small router model sends each request to a small or a large model).
+- **Baseline:** one high-performance model answers every request.
+- **Metrics:** average API cost per request (USD); evaluation score (% of responses with quality >= 8/10); average latency (ms). Also reported: p50/p95 latency, router accuracy, run-to-run consistency.
+- **"Maintaining quality", defined before any run:** evaluation score no more than 5 percentage points below the baseline (`config.json`: `pass_threshold`, `non_inferiority_margin_pp`).
 
 ## 2. Setup
 - **Models and prices** (standard API rates, read on 2026-11-14 from https://platform.claude.com/docs/en/about-claude/pricing): small = Claude Haiku 5.5 at 0.10 USD / 0.50 USD per million input / output tokens (prompts up to 100,000 tokens); large = Claude Opus 5.5 at 4 / 20 USD; judge = Claude Sonnet 5.5 at 2 / 10 USD. The router is the small model.
@@ -21,8 +26,8 @@ Compared with sending every request to one large model, does routing each reques
 - **How B is computed:** every run calls both models on every prompt and records both answers; policy B then selects the recorded answer the router would have chosen. A and B therefore see the very same answers (no luck from a different sample). Consequence: B's latency is the sum of two separately measured calls, not one measured end to end.
 - **Extra reference policies** (all from the same recorded calls): `S_small_only`, `B_medium_to_large` (medium also goes to the large model) and `Oracle_perfect_router` (uses the hand label, no router cost).
 
-## 4. Quality score
-Out of 10, normalised by the checks that apply to a prompt. Machine-checked (from a JSON block at the end of each answer): valid format 1 point; correct number of days or minimum number of places 1 point (where the prompt asks); total cost within budget 2 points (where the prompt gives one). Judged by a third model that sees only the request and the answer: constraints respected 0–2, feasibility 0–2, completeness 0–2. TODO: hand-score N answers yourselves and report how far the judge is from you.
+## 4. Quality score and evaluation score
+Each response gets a quality score out of 10; the **evaluation score** is the % of responses scoring at least 8/10. The quality score is out of 10, normalised by the checks that apply to a prompt. Machine-checked (from a JSON block at the end of each answer): valid format 1 point; correct number of days or minimum number of places 1 point (where the prompt asks); total cost within budget 2 points (where the prompt gives one). Judged by a third model that sees only the request and the answer: constraints respected 0–2, feasibility 0–2, completeness 0–2. TODO: hand-score N answers yourselves and report how far the judge is from you.
 
 ## 5. Results
 TODO: paste the tables printed by `npm run measure` (copy from `results/summary.md`), with units and the median [min–max] across runs. Then state in two or three sentences:

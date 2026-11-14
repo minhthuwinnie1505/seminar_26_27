@@ -49,10 +49,12 @@ function policies(cfg, rows) {
   };
 }
 
-function metrics(list) {
+function metrics(list, cfg) {
   const m = {
     cost_usd_per_request: mean(list.map((x) => x.cost)),
+    eval_score_pass_rate_pct: 100 * mean(list.map((x) => (x.q >= cfg.pass_threshold ? 1 : 0))),
     quality_out_of_10: mean(list.map((x) => x.q)),
+    latency_mean_ms: mean(list.map((x) => x.lat)),
     latency_p50_ms: percentile(list.map((x) => x.lat), 0.5),
     latency_p95_ms: percentile(list.map((x) => x.lat), 0.95),
   };
@@ -79,7 +81,7 @@ function analyze({ dir = path.join(ROOT, 'results'), out } = {}) {
     if (a.skipped) warnings.push(`${r}: ${a.skipped} prompt(s) skipped (missing or invalid records)`);
     if (a.routerInvalid) warnings.push(`${r}: ${a.routerInvalid} invalid router output(s), sent to large model`);
     const pol = policies(cfg, a.rows);
-    const M = {}; for (const k of Object.keys(pol)) M[k] = metrics(pol[k]);
+    const M = {}; for (const k of Object.keys(pol)) M[k] = metrics(pol[k], cfg);
     perRun.push({ run: r, n_prompts: a.rows.length, router_accuracy: mean(a.rows.map((x) => (x.pred === x.level ? 1 : 0))), spend_usd_all_calls: a.spendAll, spend_usd_judge: a.spendJudge, policies: M, _pol: pol });
   }
 
@@ -92,6 +94,8 @@ function analyze({ dir = path.join(ROOT, 'results'), out } = {}) {
   for (const p of polNames.filter((x) => x !== 'A_large_only')) {
     summary.comparisons[p + '_vs_A'] = {
       cost_saving_pct: spread(perRun.map((r) => 100 * (1 - r.policies[p].cost_usd_per_request / r.policies.A_large_only.cost_usd_per_request))),
+      pass_rate_delta_pp: spread(perRun.map((r) => r.policies[p].eval_score_pass_rate_pct - r.policies.A_large_only.eval_score_pass_rate_pct)),
+      latency_mean_delta_ms: spread(perRun.map((r) => r.policies[p].latency_mean_ms - r.policies.A_large_only.latency_mean_ms)),
       quality_delta_points: spread(perRun.map((r) => r.policies[p].quality_out_of_10 - r.policies.A_large_only.quality_out_of_10)),
       latency_p50_delta_ms: spread(perRun.map((r) => r.policies[p].latency_p50_ms - r.policies.A_large_only.latency_p50_ms)),
     };
@@ -122,10 +126,13 @@ function render(S) {
   L.push(`Models: small=${S.config.models.small}, large=${S.config.models.large}, router=${S.config.models.router}, judge=${S.config.models.judge}`);
   L.push(`Prices read on ${S.config.prices_source.read_on} from ${S.config.prices_source.url}`, '');
   if (S.warnings.length) L.push('**Warnings:**', ...S.warnings.map((w) => '- ' + w), '');
-  L.push('| Policy | Cost per request (USD) | Quality (/10) | Latency p50 (ms) | Latency p95 (ms) |', '|---|---|---|---|---|');
-  for (const [p, m] of Object.entries(S.policies)) L.push(`| ${p} | ${cell(m.cost_usd_per_request, 6)} | ${cell(m.quality_out_of_10, 2)} | ${cell(m.latency_p50_ms, 0)} | ${cell(m.latency_p95_ms, 0)} |`);
-  L.push('', '## Against A_large_only (per run, then median [min–max])', '', '| Policy | Cost saving (%) | Quality delta (points) | Latency p50 delta (ms) |', '|---|---|---|---|');
-  for (const [p, c] of Object.entries(S.comparisons)) L.push(`| ${p.replace('_vs_A', '')} | ${cell(c.cost_saving_pct, 1)} | ${cell(c.quality_delta_points, 2)} | ${cell(c.latency_p50_delta_ms, 0)} |`);
+  L.push(`Evaluation score = % of responses with quality >= ${S.config.pass_threshold}/10 (threshold fixed in config.json before any run).`, '');
+  L.push('| Policy | Cost per request (USD) | Evaluation score (% pass) | Quality (/10) | Latency mean (ms) | Latency p50 (ms) | Latency p95 (ms) |', '|---|---|---|---|---|---|---|');
+  for (const [p, m] of Object.entries(S.policies)) L.push(`| ${p} | ${cell(m.cost_usd_per_request, 6)} | ${cell(m.eval_score_pass_rate_pct, 1)} | ${cell(m.quality_out_of_10, 2)} | ${cell(m.latency_mean_ms, 0)} | ${cell(m.latency_p50_ms, 0)} | ${cell(m.latency_p95_ms, 0)} |`);
+  L.push('', '## Against A_large_only (per run, then median [min–max])', '', '| Policy | Cost saving (%) | Eval score delta (pp) | Quality delta (points) | Latency mean delta (ms) | Latency p50 delta (ms) |', '|---|---|---|---|---|---|');
+  for (const [p, c] of Object.entries(S.comparisons)) L.push(`| ${p.replace('_vs_A', '')} | ${cell(c.cost_saving_pct, 1)} | ${cell(c.pass_rate_delta_pp, 1)} | ${cell(c.quality_delta_points, 2)} | ${cell(c.latency_mean_delta_ms, 0)} | ${cell(c.latency_p50_delta_ms, 0)} |`);
+  L.push('', `Quality counts as maintained when the median eval-score delta is no worse than -${S.config.non_inferiority_margin_pp} percentage points (margin fixed in config.json before any run):`);
+  for (const [p, c] of Object.entries(S.comparisons)) L.push(`- ${p.replace('_vs_A', '')}: ${c.pass_rate_delta_pp.median >= -S.config.non_inferiority_margin_pp ? 'maintained' : 'NOT maintained'} (median delta ${f(c.pass_rate_delta_pp.median, 1)} pp)`);
   L.push('', '## By complexity level (mean cost USD / mean quality)', '', '| Policy | simple | medium | complex |', '|---|---|---|---|');
   for (const [p, m] of Object.entries(S.policies)) L.push(`| ${p} | ${LEVELS.map((lv) => `${f(m['cost_' + lv].median, 6)} / ${f(m['quality_' + lv].median, 2)}`).join(' | ')} |`);
   L.push('', `Router accuracy vs hand labels: ${cell(S.router_accuracy, 3)}`);

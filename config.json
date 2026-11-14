@@ -16,6 +16,8 @@
     "read_on": "2026-11-14",
     "note": "Standard (non-batch, no caching) rates. Haiku 5.5 rate applies to prompts up to 100,000 tokens; all prompts here are far below that."
   },
+  "pass_threshold": 8,
+  "non_inferiority_margin_pp": 5,
   "runs": 5,
   "max_tokens_generation": 2500,
   "max_tokens_router": 50,
