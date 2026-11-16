@@ -60,6 +60,7 @@ Runs the scoring unit checks and the whole collect→analyze pipeline against a 
 | `src/analyze.js` | Replay: recompute every number from the raw logs |
 | `src/simulate.js` | Cost model and break-even analysis (model, not measurement) |
 | `app/server.js` | The routed travel planner (live or demo mode) |
+| `scripts/check-submission.js` | `npm run check`: pre-submission checklist |
 | `src/prompts.js` | The system prompts, identical for every model and run |
 | `results/run-N/raw.jsonl` | One line per API call: model, tokens, latency, full response text |
 | `results/summary.{json,md}` | Output of `npm run measure` |

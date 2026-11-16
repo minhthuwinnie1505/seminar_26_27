@@ -11,4 +11,5 @@
 9. Post in the Facebook group AWAD FIT HCMUS by 29 Nov 22:00, starting with `#AWADSeminar23KTPM1`, with title, question, one headline number and the talk link.
 10. Zip the repo including `.git`, named `<ID1>-<ID2>-<ID3>_<total>.zip`, and submit from the student Google account.
 11. After the live runs: `npm run simulate:measured`, commit `results/simulation/`, and demo `npm run app` (live) or `npm run app:demo` in the video.
-12. Delete this file before the final zip if you like; it is not required.
+12. Before zipping, run `npm run check` until it passes.
+13. Delete this file before the final zip if you like; it is not required.
