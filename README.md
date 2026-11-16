@@ -30,6 +30,20 @@ npm run measure:live                     # = collect (5 runs) then analyze
 - Re-running is safe: records already on disk are skipped, so you are never charged twice for the same call. To start over, delete `results/run-*`.
 - Live runs vary (model output is not deterministic), so a live re-run lands within the **spread** reported in `REPORT.md`, not on identical numbers. Replay is the exact check.
 
+## 2b. Cost model and break-even analysis (no key, no cost)
+```bash
+npm run simulate             # uses ASSUMED token counts; output is a model, not a measurement
+npm run simulate:measured    # after live runs: uses the MEASURED mean tokens from results/
+```
+Writes `results/simulation/simulation.md` and `.csv`. It shows how the saving depends on traffic mix and router accuracy, and the pass rate the small model must reach for quality to be "maintained". It never replaces the measurement in section 1.
+
+## 2c. The routed travel planner as an application
+```bash
+npm run app:demo             # no key: canned answers, rule-based router, cost 0
+ANTHROPIC_API_KEY=... npm run app   # live: LLM router, real answers, running cost and an estimate of the cost if always large
+```
+Open http://127.0.0.1:3000. It shows, for each request, the detected level, the model chosen, the cost and the latency. The "if always large" figure is an estimate (same tokens priced at the large model), not a measurement.
+
 ## 3. Self-test (no key, no cost)
 ```bash
 npm test
@@ -44,6 +58,8 @@ Runs the scoring unit checks and the whole collect→analyze pipeline against a 
 | `data/LABELING.md` | How the complexity labels were assigned |
 | `src/collect.js` | Live collection, appends raw responses |
 | `src/analyze.js` | Replay: recompute every number from the raw logs |
+| `src/simulate.js` | Cost model and break-even analysis (model, not measurement) |
+| `app/server.js` | The routed travel planner (live or demo mode) |
 | `src/prompts.js` | The system prompts, identical for every model and run |
 | `results/run-N/raw.jsonl` | One line per API call: model, tokens, latency, full response text |
 | `results/summary.{json,md}` | Output of `npm run measure` |

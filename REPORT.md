@@ -37,6 +37,9 @@ TODO: paste the tables printed by `npm run measure` (copy from `results/summary.
 
 *Every number in this report and in the slides must appear in `results/`. If you round, say so.*
 
+### 5b. Break-even analysis (a model, not a measurement)
+TODO: after the live runs, run `npm run simulate:measured` and quote from `results/simulation/simulation.md`: the router's cost relative to one large-model call, how the saving changes with traffic mix, and the pass rate the small model must reach on routed traffic. Say clearly that these are computed from measured tokens and published prices, not observed outcomes. Warn that a lower router accuracy raises the cost saving only by sending complex requests to the small model.
+
 ## 6. Recommendation
 TODO. Include when **not** to use routing: for example when the router's own cost and latency eat the saving, when most traffic is complex, when a quality drop on medium requests is unacceptable, or when the price gap between the two models is small. State the break-even you measured, not one you assume.
 
