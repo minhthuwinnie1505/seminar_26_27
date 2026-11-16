@@ -7,7 +7,7 @@
 5. Have a second member label the 30 prompts independently (`data/LABELING.md`).
 6. Hand-score about 10 answers and compare with the judge; report the gap.
 7. Run all 5 live runs (`npm run measure:live`), commit `results/`.
-8. Fill every TODO in `REPORT.md`, `AI-LOG.md`, `SELF_ASSESSMENT_REPORT.md`, `TALK.md`; build `slides.pdf`; record the talk (max 8 min, all members speak).
+8. Download the deck as PDF from the slides link (https://claude.ai/artifact/8nw9VuCyTL4MPPzj3HEUfk), fill the pending slide 6 from results/summary.md, save as slides.pdf. Fill every TODO in `REPORT.md`, `AI-LOG.md`, `SELF_ASSESSMENT_REPORT.md`, `TALK.md`; build `slides.pdf`; record the talk (max 8 min, all members speak).
 9. Post in the Facebook group AWAD FIT HCMUS by 29 Nov 22:00, starting with `#AWADSeminar23KTPM1`, with title, question, one headline number and the talk link.
 10. Zip the repo including `.git`, named `<ID1>-<ID2>-<ID3>_<total>.zip`, and submit from the student Google account.
 11. After the live runs: `npm run simulate:measured`, commit `results/simulation/`, and demo `npm run app` (live) or `npm run app:demo` in the video.
