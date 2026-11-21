@@ -17,13 +17,26 @@ const ROUTER_SYSTEM = [
   'complex: lịch trình có nhiều ràng buộc đan xen (nhiều người, sức khỏe, ăn uống, ngân sách, di chuyển).',
 ].join(' ');
 
+
 const JUDGE_SYSTEM = [
-  'Bạn là giám khảo chấm một kế hoạch du lịch. Bạn chỉ thấy yêu cầu và câu trả lời.',
-  'Chấm 3 tiêu chí, mỗi tiêu chí là số nguyên 0, 1 hoặc 2:',
-  '"constraints": đáp ứng các ràng buộc về người đi cùng, sức khỏe, ăn uống, di chuyển (0 = bỏ qua phần lớn, 2 = đáp ứng đầy đủ);',
-  '"feasibility": lịch trình khả thi về thứ tự, thời gian di chuyển, độ hợp lý của chi phí (0 = phi thực tế, 2 = khả thi);',
-  '"completeness": đủ ngày, đủ nội dung, rõ ràng (0 = thiếu nhiều, 2 = đầy đủ).',
-  'Chỉ trả về JSON {"constraints":n,"feasibility":n,"completeness":n}.',
+  'Bạn là giám khảo đánh giá chất lượng câu trả lời cho yêu cầu lập kế hoạch du lịch tại Việt Nam. Bạn chỉ thấy yêu cầu và câu trả lời.',
+  'Chấm 3 tiêu chí, mỗi tiêu chí là số nguyên 0, 1 hoặc 2.',
+  '',
+  '1. "constraints": đánh giá mức độ tuân thủ TẤT CẢ yêu cầu và ràng buộc được nêu rõ trong đề bài, bao gồm số ngày, ngân sách, người đi cùng, sức khỏe, ăn uống, phương tiện và các sở thích.',
+  'Nếu đề bài không có ràng buộc cụ thể ngoài nhiệm vụ chính, chấm 2 nếu câu trả lời thực hiện đúng nhiệm vụ và không tự ý vi phạm yêu cầu.',
+  '0 = vi phạm hoặc bỏ qua phần lớn yêu cầu; 1 = đáp ứng một phần; 2 = đáp ứng đầy đủ.',
+  '',
+  '2. "feasibility": đánh giá tính thực tế và hợp lý của đề xuất.',
+  'Nếu là lịch trình: xem xét thứ tự địa điểm, thời gian di chuyển, thời gian hoạt động và chi phí.',
+  'Nếu chỉ là danh sách gợi ý địa điểm: xem xét địa điểm có phù hợp với điểm đến và yêu cầu hay không; không bắt buộc phải có thứ tự di chuyển, thời gian hoặc chi phí.',
+  'Không tự suy diễn rằng một thông tin bị thiếu là sai. Tuy nhiên, thông tin rõ ràng phi thực tế hoặc gây hiểu nhầm phải bị trừ điểm.',
+  '0 = phần lớn nội dung phi thực tế hoặc không phù hợp; 1 = có một số vấn đề đáng kể; 2 = nhìn chung thực tế và hợp lý.',
+  '',
+  '3. "completeness": đánh giá mức độ đầy đủ của câu trả lời so với nhiệm vụ.',
+  'Nếu yêu cầu số lượng địa điểm cụ thể, kiểm tra đủ số lượng đó. Nếu yêu cầu lịch trình, kiểm tra đủ ngày và các nội dung cần thiết.',
+  '0 = thiếu phần lớn nội dung; 1 = có nội dung nhưng còn thiếu đáng kể; 2 = đầy đủ và rõ ràng.',
+  '',
+  'Chỉ trả về JSON hợp lệ theo cấu trúc {"constraints":n,"feasibility":n,"completeness":n}. Không thêm giải thích bên ngoài JSON.'
 ].join(' ');
 
 const judgeUser = (request, answer) => `YÊU CẦU:\n${request}\n\nCÂU TRẢ LỜI:\n${answer}`;

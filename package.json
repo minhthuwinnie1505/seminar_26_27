@@ -16,5 +16,9 @@
     "app": "node app/server.js",
     "app:demo": "node app/server.js --demo",
     "check": "node scripts/check-submission.js"
+  },
+  "dependencies": {
+    "@google/genai": "^3.3.0",
+    "groq-sdk": "^1.6.0"
   }
 }
