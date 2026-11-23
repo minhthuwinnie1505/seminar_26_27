@@ -2,56 +2,35 @@
 
 > **This is a model, not a measurement.** It shows what the formulas imply for given prices and token counts. Quality is NOT modelled here; see the required-pass-rate table. Real conclusions come from `npm run measure`.
 
-Token source: **ASSUMED token counts (placeholders, not measured)**
-Prices read 2026-11-14 (https://platform.claude.com/docs/en/about-claude/pricing).
+Token source: **MEASURED mean token counts from results/run-*/raw.jsonl**
+Prices read 2026-11-16 (https://groq.com/pricing/).
 
 ## Assumed or measured tokens per call (in / out)
 
 | Role | simple | medium | complex |
 |---|---|---|---|
-| small | 250 / 500 | 280 / 1300 | 320 / 2400 |
-| large | 250 / 500 | 280 / 1300 | 320 / 2400 |
-| router | 230 / 10 (per request) | | |
+| small | 241 / 584 | 253 / 1249 | 278 / 1681 |
+| large | 241 / 436 | 253 / 1082 | 278 / 1495 |
+| router | 207 / 138 (per request) | | |
 
-## Large model = claude-opus-5-5
+## Large model = openai/gpt-oss-120b
 
-Router call costs 0.0000280 USD per request. Cost per request for "always large" by level: simple 0.01100, medium 0.02712, complex 0.04928 USD. Small model: simple 0.00028, medium 0.00068, complex 0.00123 USD.
-
-| Traffic mix | Router accuracy | Complex requests sent to small model (quality risk) | A: always large (USD) | B: routing (USD) | Saving (%) |
-|---|---|---|---|---|---|
-| balanced (1/3 each, like the test set) | 100% | 0% | 0.02913 | 0.01677 | 42.4 |
-| balanced (1/3 each, like the test set) | 90% | 10% | 0.02913 | 0.01579 | 45.8 |
-| balanced (1/3 each, like the test set) | 80% | 20% | 0.02913 | 0.01481 | 49.2 |
-| balanced (1/3 each, like the test set) | 60% | 40% | 0.02913 | 0.01284 | 55.9 |
-| mostly simple (60/25/15) | 100% | 0% | 0.02077 | 0.00775 | 62.7 |
-| mostly simple (60/25/15) | 90% | 10% | 0.02077 | 0.00769 | 63.0 |
-| mostly simple (60/25/15) | 80% | 20% | 0.02077 | 0.00762 | 63.3 |
-| mostly simple (60/25/15) | 60% | 40% | 0.02077 | 0.00748 | 64.0 |
-| mostly complex (15/25/60) | 100% | 0% | 0.03800 | 0.02981 | 21.6 |
-| mostly complex (15/25/60) | 90% | 10% | 0.03800 | 0.02733 | 28.1 |
-| mostly complex (15/25/60) | 80% | 20% | 0.03800 | 0.02486 | 34.6 |
-| mostly complex (15/25/60) | 60% | 40% | 0.03800 | 0.01992 | 47.6 |
-
-**Warning:** the saving rises as router accuracy falls only because mistakes send complex requests to the small model, which is exactly where quality drops. Cost alone cannot rank routers; always read it next to the evaluation score.
-
-## Large model = claude-sonnet-5-5
-
-Router call costs 0.0000280 USD per request. Cost per request for "always large" by level: simple 0.00550, medium 0.01356, complex 0.02464 USD. Small model: simple 0.00028, medium 0.00068, complex 0.00123 USD.
+Router call costs 0.0000569 USD per request. Cost per request for "always large" by level: simple 0.00030, medium 0.00069, complex 0.00094 USD. Small model: simple 0.00019, medium 0.00039, complex 0.00053 USD.
 
 | Traffic mix | Router accuracy | Complex requests sent to small model (quality risk) | A: always large (USD) | B: routing (USD) | Saving (%) |
 |---|---|---|---|---|---|
-| balanced (1/3 each, like the test set) | 100% | 0% | 0.01457 | 0.00856 | 41.2 |
-| balanced (1/3 each, like the test set) | 90% | 10% | 0.01457 | 0.00808 | 44.5 |
-| balanced (1/3 each, like the test set) | 80% | 20% | 0.01457 | 0.00760 | 47.8 |
-| balanced (1/3 each, like the test set) | 60% | 40% | 0.01457 | 0.00665 | 54.4 |
-| mostly simple (60/25/15) | 100% | 0% | 0.01039 | 0.00406 | 60.9 |
-| mostly simple (60/25/15) | 90% | 10% | 0.01039 | 0.00403 | 61.2 |
-| mostly simple (60/25/15) | 80% | 20% | 0.01039 | 0.00399 | 61.6 |
-| mostly simple (60/25/15) | 60% | 40% | 0.01039 | 0.00393 | 62.2 |
-| mostly complex (15/25/60) | 100% | 0% | 0.01900 | 0.01502 | 20.9 |
-| mostly complex (15/25/60) | 90% | 10% | 0.01900 | 0.01382 | 27.3 |
-| mostly complex (15/25/60) | 80% | 20% | 0.01900 | 0.01261 | 33.6 |
-| mostly complex (15/25/60) | 60% | 40% | 0.01900 | 0.01021 | 46.3 |
+| balanced (1/3 each, like the test set) | 100% | 0% | 0.00064 | 0.00057 | 11.8 |
+| balanced (1/3 each, like the test set) | 90% | 10% | 0.00064 | 0.00056 | 12.9 |
+| balanced (1/3 each, like the test set) | 80% | 20% | 0.00064 | 0.00055 | 14.0 |
+| balanced (1/3 each, like the test set) | 60% | 40% | 0.00064 | 0.00054 | 16.3 |
+| mostly simple (60/25/15) | 100% | 0% | 0.00049 | 0.00041 | 16.1 |
+| mostly simple (60/25/15) | 90% | 10% | 0.00049 | 0.00041 | 16.0 |
+| mostly simple (60/25/15) | 80% | 20% | 0.00049 | 0.00041 | 15.9 |
+| mostly simple (60/25/15) | 60% | 40% | 0.00049 | 0.00041 | 15.6 |
+| mostly complex (15/25/60) | 100% | 0% | 0.00078 | 0.00075 | 4.1 |
+| mostly complex (15/25/60) | 90% | 10% | 0.00078 | 0.00073 | 6.7 |
+| mostly complex (15/25/60) | 80% | 20% | 0.00078 | 0.00071 | 9.3 |
+| mostly complex (15/25/60) | 60% | 40% | 0.00078 | 0.00067 | 14.6 |
 
 **Warning:** the saving rises as router accuracy falls only because mistakes send complex requests to the small model, which is exactly where quality drops. Cost alone cannot rank routers; always read it next to the evaluation score.
 

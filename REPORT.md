@@ -1,289 +1,93 @@
-
 Repository: https://github.com/ntmthu22/seminar_26_27
 
 # Model Routing for Travel Planning: Cost per Request vs. Quality
 
-**Course:** Phát triển ứng dụng web nâng cao  
-**Instructor:** TS Nguyễn Huy Khánh  
-**Authors and student IDs:**
-- Nguyễn Trần Minh Thư — 22127403
-- Hoàng Trí Luật — 22127253
-
+**Authors:** Nguyễn Trần Minh Thư; Hoàng Trí Luật\
+**Course / class:** CSC13114 Seminar, class 23KTPM1\
 **Date:** 21 November 2026
 
 ## Abstract
 
-This project investigates whether model routing can reduce the API cost of travel-planning requests while maintaining response quality. We compare two main policies: an Always Large baseline, which sends every request to a large language model, and a Model Routing policy, which uses a router to select either a small or a large model according to request complexity.
+This study tests whether model routing reduces the estimated API cost of Vietnamese travel-planning requests while keeping quality close to an always-large-model baseline. We evaluated 30 prompts (10 simple, 10 medium, 10 complex) over five runs on Groq. The baseline sent every request to `openai/gpt-oss-120b`. The routing policy used `openai/gpt-oss-20b` for simple and medium prompts and `openai/gpt-oss-120b` for complex prompts, with the small model also acting as router. Routing reduced median estimated cost per request by **11.2%** (per-run range 10.1–14.0%), from $0.000649 to $0.000573. Its median pass rate was 93.3%, **3.3 percentage points below** the baseline's 96.7%, inside the pre-defined 5-point margin. Latency was worse: mean latency rose by a median of 314 ms (range 200–462 ms) and p95 latency from 4,196 to 4,937 ms. The result is a modest saving that depends on the mix of requests.
 
-The experiment uses 30 travel-planning prompts divided into three complexity levels: simple, medium, and complex. Each prompt is evaluated across five runs using Groq-hosted GPT-OSS models. Response quality is assessed using a separate large-model judge.
+## 1. Question, Baseline and Hypothesis
 
-The results show that Model Routing reduces median estimated API cost per request by 11.2% compared with Always Large. Its median pass rate is 3.3 percentage points lower, remaining within the predefined non-inferiority margin of 5 percentage points. However, routing introduces additional latency. These findings suggest that model routing can provide a cost-quality trade-off for travel-planning applications, although its benefits depend on request complexity and routing overhead.
+**Question:** Does model routing reduce the average API cost per travel-planning request (USD) while maintaining response quality, compared with always using one high-performance model?
 
-## 1. Introduction
+- **A, Always Large (baseline):** every prompt is answered by the large model.
+- **B, Model Routing (change):** a router classifies each prompt; simple and medium go to the small model, complex to the large model.
 
-Large language models can produce useful travel plans, but using a high-performance model for every request may increase operating costs. Not all travel-planning requests require the same level of reasoning. For example, suggesting a few attractions is generally simpler than creating a multi-day itinerary under a strict budget with transportation and personal constraints.
+**Hypothesis:** routing lowers cost by reserving the large model for complex requests. Quality counts as maintained if the median pass-rate difference (B − A) is no worse than **−5 percentage points** (`config.json`, fixed before the runs).
 
-Model routing addresses this problem by assigning requests to different models based on their complexity. A smaller model can handle simpler requests, while a larger model is reserved for requests that require more detailed reasoning.
+**Held fixed:** the same 30 prompts, the same prompts and settings for each model, the same recorded answers, the same judge, the same prices, and sequential calls. Only the model-selection rule differs between A and B.
 
-This project evaluates whether such a strategy can reduce estimated API costs without causing an unacceptable decline in response quality.
+## 2. Models, Provider and Pricing
 
-**Research question:**
+All live calls used the Groq API. Node.js v24.11.1 on Windows. Exact machine model, Windows build and network conditions were not recorded.
 
-Does model routing reduce the average API cost per travel-planning request while maintaining response quality compared with always using a high-performance model?
-
-The project focuses on three objectives:
-
-1. Compare the estimated API cost of different model-selection policies.
-2. Evaluate response quality using consistent criteria.
-3. Analyze the trade-offs between cost, quality, and latency.
-
-## 2. Experimental Setup
-
-### 2.1 Models and provider
-
-The experiment uses the Groq API with the following models:
-
-| Component | Model |
+| Role | Model ID |
 |---|---|
-| Small generation model | `openai/gpt-oss-20b` |
-| Large generation model | `openai/gpt-oss-120b` |
-| Router | `openai/gpt-oss-20b` |
-| Quality judge | `openai/gpt-oss-120b` |
+| Small generation and router | `openai/gpt-oss-20b` |
+| Large generation and judge | `openai/gpt-oss-120b` |
 
-The small model handles requests that do not require extensive reasoning. The large model handles more complex requests and is also used to evaluate generated responses.
-
-### 2.2 Pricing configuration
-
-Estimated API costs are calculated using the published Groq Developer Plan rates configured in the experiment:
-
-| Model | Input price (USD / 1M tokens) | Output price (USD / 1M tokens) |
+| Model | Input / 1M tokens | Output / 1M tokens |
 |---|---:|---:|
-| GPT-OSS-20B | $0.075 | $0.30 |
-| GPT-OSS-120B | $0.15 | $0.60 |
+| GPT-OSS 20B | $0.075 | $0.30 |
+| GPT-OSS 120B | $0.15 | $0.60 |
 
-Source: https://groq.com/pricing/
+Prices were read from https://groq.com/pricing/ on 16 November 2026 (Developer Plan rates, recorded in `config.json`). They give comparable cost estimates, not necessarily the amount billed to this account. Total estimated spend for all recorded calls was $0.2791, of which $0.1189 was judging. Judge calls are excluded from policy cost because judging is evaluation, not part of the deployed policy.
 
-Pricing was read on 16 November 2026.
+## 3. Data and Design
 
-These figures represent estimated comparison costs using the configured published rates. Actual billing may differ. In particular, eligible Free Plan usage within applicable limits may cost $0.
+The 30 Vietnamese prompts are S01–S10 (simple), M01–M10 (medium) and C01–C10 (complex), each with a hand-assigned level and machine-checkable constraints. Each run records, for every prompt, one small-model answer, one large-model answer and one router decision, then judges both answers. A and B are computed from these recorded calls: B takes the router call plus the answer of the model it selects. This gives a paired comparison but means B was not run as a separate live pipeline.
 
-### 2.3 Dataset
+Routing policy: simple → small, medium → small, complex → large. An invalid router output falls back to the large model and counts as a wrong prediction for router accuracy. One invalid output occurred, in run 5.
 
-The evaluation dataset contains 30 travel-planning prompts:
+## 4. Evaluation Method
 
-| Complexity | Number of prompts |
-|---|---:|
-| Simple | 10 |
-| Medium | 10 |
-| Complex | 10 |
-| **Total** | **30** |
+Programmatic checks cover response structure and, where applicable, trip length, minimum number of places and budget. A separate large-model judge scores constraints, feasibility and completeness, each 0–2. The total is normalised to 0–10; a response **passes at 8/10 or more**. We report cost per request, pass rate, quality, and latency (mean, p50, p95). B latency includes the router call and the selected generation call. Every figure is the median over five runs with [min–max]. All numbers come from `results/summary.md`, reproduced by `npm run measure` (replay, no API key).
 
-The prompts represent different levels of travel-planning difficulty and include requests with varying requirements and constraints.
+## 5. Results
 
-Each prompt is processed in five independent runs, resulting in 150 prompt-run observations per policy.
+### 5.1 Headline comparison
 
-### 2.4 Compared policies
-
-The experiment compares the following policies:
-
-**A. Always Large (`A_large_only`)**
-
-Every request is sent directly to the large model, `openai/gpt-oss-120b`.
-
-This policy serves as the baseline because it consistently uses the higher-capability model.
-
-**B. Model Routing (`B_routing`)**
-
-A router first classifies the request and selects a generation model according to the following policy:
-
-| Complexity | Selected model |
-|---|---|
-| Simple | Small |
-| Medium | Small |
-| Complex | Large |
-
-If the router produces an invalid output, the system falls back to the large model.
-
-Additional comparison policies include Small Only, Medium-to-Large, and Oracle Perfect Router. These are used for supplementary analysis rather than the primary research comparison.
-
-### 2.5 Experiment execution
-
-The collector performs five runs over the 30 prompts.
-
-For each prompt and run, it records:
-
-- Small-model generation.
-- Large-model generation.
-- Router prediction.
-- Judge evaluation of the small-model response.
-- Judge evaluation of the large-model response.
-
-The expected total is 750 API calls across the five runs.
-
-The collection process supports resuming incomplete runs, allowing previously completed records to be retained instead of generating them again.
-
-## 3. Evaluation Method
-
-### 3.1 Quality evaluation
-
-A separate large-model judge evaluates each response using three criteria:
-
-| Criterion | Description |
-|---|---|
-| Constraints | Whether the response follows the explicit requirements in the prompt. |
-| Feasibility | Whether the proposed travel plan is realistic and reasonable. |
-| Completeness | Whether the response sufficiently addresses the requested task. |
-
-Each criterion receives an integer score from 0 to 2.
-
-The maximum total score is 6. The total is normalized to a score out of 10.
-
-A response is considered a passing response when its quality score is at least 8/10.
-
-The pass rate is the percentage of responses that meet this threshold.
-
-### 3.2 Cost measurement
-
-API cost is calculated from the recorded input and output token usage using the configured price per million tokens.
-
-The primary cost metric is estimated API cost per request.
-
-For Model Routing, the policy cost includes the router call and the selected generation call.
-
-For Always Large, the policy cost includes the large-model generation call.
-
-Judge costs are excluded from policy cost per request because the judge is used for offline evaluation rather than serving the travel-planning request.
-
-### 3.3 Latency measurement
-
-Latency is measured for the policy execution path.
-
-- Always Large: large-model generation latency.
-- Model Routing: router latency plus selected generation latency.
-
-The report includes mean latency, median latency (p50), and 95th-percentile latency (p95).
-
-### 3.4 Quality-maintenance criterion
-
-The experiment defines a non-inferiority margin of 5 percentage points.
-
-Quality is considered maintained when the median pass-rate difference between a policy and Always Large is no worse than -5 percentage points.
-
-This is an operational evaluation criterion for this experiment, not a claim of statistical significance.
-
-## 4. Results
-
-### 4.1 Primary comparison
-
-The following table reports the median and minimum–maximum range across five runs.
-
-| Metric | Always Large | Model Routing |
+| Metric | A: Always Large | B: Routing |
 |---|---:|---:|
-| Cost/request (USD) | $0.000649 [$0.000617–$0.000656] | $0.000573 [$0.000546–$0.000583] |
-| Pass rate (%) | 96.7 [93.3–100.0] | 93.3 [90.0–96.7] |
+| Cost / request (USD) | 0.000649 [0.000617–0.000656] | 0.000573 [0.000546–0.000583] |
+| Pass rate | 96.7% [93.3–100.0] | 93.3% [90.0–96.7] |
 | Quality (/10) | 9.83 [9.66–9.92] | 9.62 [9.49–9.74] |
 | Mean latency (ms) | 2,703 [2,559–2,763] | 2,971 [2,962–3,165] |
-| Latency p50 (ms) | 2,872 [2,617–2,950] | 2,721 [2,547–2,878] |
-| Latency p95 (ms) | 4,196 [3,948–4,673] | 4,937 [4,661–5,554] |
+| p50 latency (ms) | 2,872 [2,617–2,950] | 2,721 [2,547–2,878] |
+| p95 latency (ms) | 4,196 [3,948–4,673] | 4,937 [4,661–5,554] |
 
-### 4.2 Cost and quality trade-off
+Per run, against A: cost saving **11.2%** [10.1–14.0]; pass-rate difference **−3.3 pp** [−10.0 to +3.3], meeting the −5 pp criterion on the median; quality difference −0.19 [−0.33 to +0.02]; mean latency +314 ms [+200 to +462]; p50 latency −72 ms [−357 to +105]. With 30 prompts, one prompt equals 3.3 pp, so the pass-rate gap is within one-prompt noise.
 
-Compared with Always Large, Model Routing achieves:
+### 5.2 By complexity and reference policies
 
-- **11.2% lower median estimated cost per request.**
-- **3.3 percentage points lower median pass rate.**
-- **0.19 points lower median quality score out of 10.**
-- **268 ms higher mean latency.**
-- **741 ms higher p95 latency.**
+Mean cost per request, A versus B: simple $0.000297 vs $0.000235; medium $0.000697 vs $0.000469; complex $0.000962 vs $0.001030. The saving comes from simple and medium prompts; complex prompts cost about 7% more under routing because the router call is added to a large-model call. Router accuracy against hand labels was 1.000 [0.933–1.000]. A perfect router (Oracle, no router cost) would save 20.0% [18.5–22.7], so about 9 points of the possible saving are lost to router overhead.
 
-The median pass-rate difference of -3.3 percentage points is within the predefined non-inferiority margin of -5 percentage points.
+Always Small saved 43.2% [40.3–43.3] with the same median pass-rate difference (−3.3 pp [−10.0 to +3.3]) and quality 9.49. In this dataset, therefore, Always Small also meets the quality criterion; routing's advantage is a higher quality score on complex prompts (10.00 vs 9.60), not a larger saving. Sending medium prompts to the large model as well cost 4.0% more than A. Mean per-prompt quality standard deviation across runs was 0.335 for A and 0.504 for B.
 
-Therefore, Model Routing meets the experiment's operational quality-maintenance criterion while reducing estimated API cost.
+## 6. Discussion and Recommendation
 
-However, the result also shows that cost savings come with a latency trade-off.
+**What changed and by how much.** Routing cut cost by about one-ninth at a pass-rate loss within the pre-defined margin, but added latency (+314 ms mean, higher p95) because of the extra router call.
 
-### 4.3 Results by complexity
+**When routing is worth using.** When most traffic is simple or medium, cost matters more than the last few hundred milliseconds, and a fallback to the large model is kept. A cost model using measured token counts (`results/simulation/simulation.md`, a model, not a measurement) gives savings of 11.8% for a balanced mix like the test set and 16.1% for a mostly simple mix (60/25/15), assuming a perfect router.
 
-The following table reports mean cost per request and mean quality score by prompt complexity.
+**When not to use it.** (1) Mostly complex traffic: the same model gives only 4.1% saving at 60% complex, and observed complex prompts cost more under routing. (2) Latency-critical paths, where p95 rose from 4,196 to 4,937 ms. (3) Tasks where factual correctness must be verified, since the judge does not check facts. (4) If a small model alone is acceptable, Always Small is cheaper still in this dataset; routing is justified only where complex requests need the large model.
 
-| Policy | Simple | Medium | Complex |
-|---|---:|---:|---:|
-| Always Large | $0.000297 / 9.50 | $0.000697 / 10.00 | $0.000962 / 10.00 |
-| Small Only | $0.000198 / 9.38 | $0.000393 / 9.70 | $0.000511 / 9.60 |
-| Model Routing | $0.000235 / 9.38 | $0.000469 / 9.70 | $0.001030 / 10.00 |
-| Medium-to-Large | $0.000235 / 9.38 | $0.000756 / 10.00 | $0.001030 / 10.00 |
-| Oracle Perfect Router | $0.000198 / 9.38 | $0.000393 / 9.70 | $0.000962 / 10.00 |
+**What would change the result.** A different price gap between models (here the large model costs 2×), a harder or easier request mix, a cheaper or more accurate router, a larger prompt set, or an independent fact-check of answers.
 
-Model Routing reduces the cost of simple and medium requests compared with Always Large.
+## 7. Limitations
 
-For complex requests, however, Model Routing is more expensive than Always Large in this experiment. This occurs because the routing policy still incurs router overhead before sending the request to the large model.
+Only 30 prompts and five runs: findings may not generalise to other tasks, languages or users, and five runs are not enough for strong statistical claims. The LLM judge may be inconsistent or biased and **does not verify** places, opening hours, prices or travel times, so high scores do not guarantee correct recommendations. Router outputs can be invalid (once in run 5); fallback reduces but does not remove the risk. Costs are estimates from recorded tokens and published rates, not an invoice. B is computed from recorded answers. Hardware and network conditions were not recorded, which limits latency reproducibility. The cost simulation is a model and does not model quality.
 
-The results suggest that routing is most beneficial when it can confidently direct a meaningful proportion of requests to a smaller model.
+## 8. Conclusion
 
-### 4.4 Router performance
-
-The router achieved a median accuracy of 1.000 against the hand-labeled complexity categories, with a minimum–maximum range of 0.933–1.000 across runs.
-
-One invalid router output occurred in run 5. The system handled this case by falling back to the large model.
-
-This fallback mechanism helps prevent invalid router predictions from directly causing a request to be processed by an inappropriate model. Nevertheless, invalid outputs should still be considered when evaluating router reliability.
-
-### 4.5 Consistency across runs
-
-The mean per-prompt standard deviation of quality across runs was:
-
-| Policy | Mean quality standard deviation |
-|---|---:|
-| Always Large | 0.335 |
-| Small Only | 0.642 |
-| Model Routing | 0.504 |
-| Medium-to-Large | 0.399 |
-| Oracle Perfect Router | 0.549 |
-
-Always Large has the lowest quality variation across runs. Model Routing is less consistent than Always Large but more consistent than Small Only in this experiment.
-
-## 5. Discussion
-
-The results indicate that model routing can reduce estimated API cost while keeping response quality within the predefined acceptable margin.
-
-The primary benefit comes from assigning simple and medium requests to the smaller model. These requests do not always require the additional capability of the large model, so using a smaller model can reduce token-based costs.
-
-However, routing is not automatically beneficial for every request. Complex requests still require the large model, and the router adds an additional API call. Consequently, the complex-request cost under Model Routing is higher than the Always Large baseline.
-
-Latency is another important consideration. Although routing reduces cost, its mean latency is higher because the system must execute the router before generating the final response. The p95 latency also increases, indicating that some requests experience a more noticeable delay.
-
-For applications where cost is a major concern and a small increase in latency is acceptable, routing may be a practical strategy. For applications that prioritize response speed or consistent quality, always using a large model may remain preferable.
-
-## 6. Limitations
-
-Several limitations should be considered when interpreting these findings.
-
-**Limited dataset size:** The experiment uses 30 prompts across five runs. The results may not represent all travel-planning requests or real-world user behavior.
-
-**Limited model selection:** Only two generation models from the configured Groq provider are evaluated. Different models, providers, or pricing structures may produce different results.
-
-**Judge-based evaluation:** Response quality is evaluated by a language-model judge. Although the judge applies consistent criteria, it may have its own biases or inconsistencies.
-
-**No independent factual verification:** The judge does not independently verify the factual accuracy of recommended locations, opening hours, prices, routes, or travel times. A high quality score therefore does not guarantee that every travel recommendation is factually correct.
-
-**Router reliability:** An invalid router output occurred in one run. Although the fallback mechanism handled it, invalid predictions can still affect system reliability and performance.
-
-**Limited statistical evidence:** Five runs provide an initial comparison, not sufficient evidence for broad statistical conclusions. The reported medians and ranges should be interpreted as descriptive experimental results.
-
-## 7. Conclusion
-
-This project evaluates whether model routing can reduce API costs for travel-planning requests without substantially reducing response quality.
-
-Across 30 prompts and five runs, Model Routing reduced median estimated cost per request by 11.2% compared with Always Large. Its median pass rate was 3.3 percentage points lower, remaining within the predefined non-inferiority margin of 5 percentage points.
-
-Nevertheless, Model Routing increased mean latency by 268 ms and p95 latency by 741 ms. Its cost advantage was most evident for simple and medium requests, while complex requests were slightly more expensive because of router overhead.
-
-Overall, the experiment suggests that model routing is a promising cost-optimization strategy for travel-planning applications. Its effectiveness depends on the distribution of request complexity, router reliability, model performance, and the application's tolerance for additional latency.
-
-Future work should expand the dataset, evaluate more models and providers, improve router reliability, and introduce independent factual verification of travel recommendations.
+For this 30-prompt dataset, model routing reduced median estimated cost per request by 11.2% with a 3.3 pp lower pass rate, inside the 5 pp margin, but with higher mean and p95 latency. Savings come from simple and medium prompts and shrink as the share of complex requests grows. The benefit is modest and workload-dependent; larger prompt sets, more runs and independent fact-checking are needed before deployment-level conclusions.
 
 ## References
 
-1. Groq. (2026). *Groq API Pricing*. https://groq.com/pricing/ (accessed 16 November 2026).
-2. OpenAI. *GPT-OSS Models*. https://openai.com/
-3. Project experimental dataset and analysis outputs. `results/` directory, five runs.
+1. Groq, **Pricing**, https://groq.com/pricing/ (read 16 November 2026): token prices used in `config.json`.
+2. Groq, **Supported Models**, https://console.groq.com/docs/models (accessed 16 November 2026): model identifiers.
+3. Groq, **API Reference**, https://console.groq.com/docs/api-reference (accessed 21 November 2026).
