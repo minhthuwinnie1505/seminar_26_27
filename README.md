@@ -13,7 +13,7 @@ The measurement replays the raw model responses recorded in `results/run-1` to `
 Requirements: Node.js 18 or newer (the study used v24.11.1) and Git.
 
 ```bash
-git clone https://github.com/ntmthu22/seminar_26_27.git
+git clone https://github.com/minhthuwinnie1505/seminar_26_27.git
 cd seminar_26_27
 npm run measure
 ```
@@ -58,7 +58,7 @@ Live collection writes new files under `results/run-N/` and the cap in `config.j
 | `results/simulation/` | Output of `npm run simulate:measured` |
 | `app/server.js` | Small routed travel-planner demo |
 | `REPORT.md` | The study: setup, baseline, numbers with spread, recommendation, limits, sources |
-| `AI-LOG.md`, `SELF_ASSESSMENT_REPORT.md`, `TALK.md` | Assistant log, self-assessment, link to the recorded talk |
+| `AI-LOG.md`, `SELF_ASSESSMENT_REPORT.md`, `TALK.md`, and `video.mp4` | Assistant log, self-assessment, link to the recorded talk |
 
 ## Setup used for the recorded runs
 
