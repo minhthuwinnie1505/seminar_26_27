@@ -1,4 +1,4 @@
-Repository: https://github.com/ntmthu22/seminar_26_27
+Repository: https://github.com/minhthuwinnie1505/seminar_26_27
 
 # Model Routing for Travel Planning: Cost per Request vs. Quality
 
