@@ -1,13 +1,13 @@
 # Recorded talk
 
-**Link:** https://github.com/minhthuwinnie1505/seminar_26_27/blob/master/video.mp4
+**Link:** https://youtu.be/7Ht9VgwNYa0
 
 **Title:** Model Routing for Travel Planning: Cost per Request vs. Quality  
 **Speakers:** Nguyễn Trần Minh Thư (22127403), Hoàng Trí Luật (22127253)  
 **Language:** Vietnamese (slides in English; see `slide.pdf`)  
 **Length:** 07:54 (474.1 seconds; within the 8:00 limit)
 
-The video is stored as `video.mp4` in the public repository. Before submission, open the link in a private/incognito window and confirm that it plays without signing in.
+The recording is hosted on YouTube. Its visibility must allow anyone with the link to watch (for example, Unlisted). Test the link in a private/incognito window before submission.
 
 ## Where each required element appears in the recording
 
